@@ -61,6 +61,10 @@ table.tt-t{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-bod
 .tt-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-sm) 0 0}
 .tt-chips{display:flex;flex-wrap:wrap;gap:6px}
 .tt-chips span{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:3px 10px;font-size:var(--cds-font-size-caption)}
+.tt-nav{position:sticky;top:0;z-index:5;background:var(--page-bg);border-bottom:1px solid var(--color-border-line);padding:var(--cds-gap-sm) 0;display:flex;flex-wrap:wrap;gap:6px;margin-top:calc(-1 * var(--cds-gap-md))}
+.tt-nav a{font-size:var(--cds-font-size-caption);font-weight:700;color:var(--color-fg);text-decoration:none;border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:var(--cds-radius);padding:4px 10px}
+.tt-nav a:hover,.tt-nav a:focus-visible{border-color:var(--chart-1);color:var(--chart-1)}
+.tt section{scroll-margin-top:56px}
 </style>
 
 <!-- Small stand-in for the Claude dashboard runtime: loads the CSVs in /data and draws the page -->
@@ -97,7 +101,8 @@ window.dash = (function () {
       .then(render);
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
   }
-  return { data, calc, draw, colors, start };
+  function setLink(id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  return { data, calc, draw, colors, start, setLink };
 })();
 </script>
 </head>
@@ -105,6 +110,7 @@ window.dash = (function () {
 <div id="dash-root">
 <div class='tt'>
 <header id='top'><h1>Teacher Talks 2026</h1><p class='tt-sub'>RMIT Vietnam · SEUP · Danang 3 Oct · HCMC 10 Oct · Hanoi 11 Oct</p></header>
+<nav class='tt-nav' id='jump' aria-label='Jump to section'><a href='#headline'>Highlights</a><a href='#participation'>Participation</a><a href='#programme'>Programme</a><a href='#feedback'>Feedback</a><a href='#institutions'>Institutions</a><a href='#reach'>Reach</a><a href='#next'>2027 priorities</a></nav>
 
 <section id='headline' class='tt-tiles'>
 <div class='tt-card'><div class='tt-lbl'>Attendees</div><div class='tt-num'><span class='dash-skeleton' data-draw='v' data-source='kpis' data-field='value' data-where='id=attendees_2026'>—</span></div><div class='tt-up'>+<span data-draw='v' data-source='kpis' data-field='value' data-where='id=attendees_change' data-fmt='1'>—</span>% vs 2025</div></div>
@@ -238,6 +244,7 @@ return{num,fi,fv,state,gbar,hstack,pbar,funnel,line};
 })();
 </script>
 <script>
+(function(){const smooth=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches;const go=(id,push)=>{const t=document.getElementById(id);if(!t)return false;t.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'});if(push&&dash.setLink)dash.setLink(id);return true;};document.querySelectorAll('.tt-nav a').forEach(a=>a.addEventListener('click',e=>{const id=(a.getAttribute('href')||'').slice(1);if(go(id,true))e.preventDefault();}));const h=decodeURIComponent((location.hash||'').slice(1));if(h){let n=0;const iv=setInterval(()=>{n++;const done=!document.querySelector('.tt .dash-skeleton');if(done||n>20){clearInterval(iv);go(h,false);}},250);}})();
 dash.calc('inst_share',{inputs:['inst_types_2025','inst_types_2026'],fn:(t25,t26)=>{const T=['Language centre','Higher education','K-12 school'];const a=T.map(t=>+((t25.find(r=>r.type===t)||{}).y2025||0));const b=T.map(t=>+((t26.find(r=>r.type===t)||{}).total||0));const sa=a.reduce((x,y)=>x+y,0),sb=b.reduce((x,y)=>x+y,0);return T.map((t,i)=>({type:t,y2025:sa?Math.round(a[i]/sa*100):0,y2026:sb?Math.round(b[i]/sb*100):0}));}});
 dash.calc('nps_campus',{inputs:['campus_survey'],fn:(campus_survey)=>campus_survey.map(r=>({campus:r.campus,nps:Math.round((+r.promoters-+r.detractors)/+r.responses*100)}))});
 dash.calc('very_overall',{inputs:['satisfaction'],fn:(satisfaction)=>{const r=satisfaction.find(x=>x.question==='Overall');if(!r)return null;const n=['very','somewhat','neutral','somewhat_dis','very_dis'].reduce((a,k)=>a+(+r[k]),0);return Math.round(+r.very/n*1000)/10;}});
