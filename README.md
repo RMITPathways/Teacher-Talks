@@ -1,5 +1,5 @@
 # Teacher Talks 2026 — Results at a Glance
-🔗 Live dashboard: [https://YOUR-USERNAME.github.io/teacher-talks-2026/**](https://rmitpathways.github.io/Teacher-Talks/)
+🔗 Live dashboard: (https://rmitpathways.github.io/Teacher-Talks/)
 
 Results from Teacher Talks 2026, RMIT Vietnam's professional learning series for English language teachers, run by the School of English & University Pathways (SEUP).
 
